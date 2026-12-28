@@ -1,0 +1,56 @@
+---
+title: 'UniVibe: Sıfırdan Clean Architecture, k6 Yük Testleri ve EF Core Darboğazları'
+publishedAt: '2026-12-28'
+summary: >-
+  Kampüs etkinlik platformu UniVibe'ın mimari kararları, kod incelemesinde
+  yakaladığım EF Core hataları ve Grafana k6 yük testi sonuçları.
+tags:
+  - univibe
+  - dotnet
+  - architecture
+  - k6
+  - postgresql
+draft: false
+---
+**UniVibe**, üniversite öğrencilerinin kampüsteki etkinlikleri keşfedebildiği, toplulukların kontenjan güvenli kayıt alabildiği ve katılımcıların canlı sohbet edebildiği çok platformlu bir etkinlik ve topluluk yönetim platformu.
+
+Bu yazıda sadece "hangi teknolojileri kullandım" demek yerine, sistemi kurarken aldığım mimari kararları, yaptığım kod denetiminde yakaladığım darboğazları ve **Grafana k6** yük testlerinden çıkan gerçek metrikleri paylaşıyorum.
+
+## 1. Sistem Mimarisi
+
+Projeyi üç ana parça halinde tasarladım:
+
+- **Backend (`UniVibe`):** Clean Architecture ile `API`, `Application`, `Domain` ve `Infrastructure` katmanlarına ayrılmış **ASP.NET Core 10 Web API**. Veritabanı tarafında **PostgreSQL (Supabase)**, ORM olarak **Entity Framework Core** ve **Npgsql**.
+- **Web (`UniVibe.Web`):** React 19, TypeScript ve Tailwind CSS (Vercel üzerinde yayında).
+- **Mobil (`UniVibe.Client`):** React Native ve Expo.
+
+Gerçek zamanlı etkinlik sohbetlerini **SignalR** (`/hubs/event-chat`) üzerinden, periyodik etkinlik durumu kontrolleri gibi arka plan işlerini ise ana istek thread'lerini yormadan **Hangfire** ile yönetiyorum.
+
+### Canlı Ortam ve Güvenlik Önlemleri
+Geliştirme sürecinde hayat kurtaran `/openapi/v1.json`, `/scalar` ve `/hangfire` gibi araçların canlı ortamda dışarıya açık olması ciddi bir güvenlik riski. Bu nedenle tamamını `ASPNETCORE_ENVIRONMENT=Development` koşuluna bağladım. Ayrıca canlıda JWT Bearer doğrulaması, rol bazlı yetkilendirme, rate limiting, katı CORS politikaları ve Serilog + `/health` takibi devrede.
+
+## 2. Grafana k6 Yük Testleri ve Gerçek Sonuçlar
+
+Sadece "çalışıyor" demek yetmediği için `loadtests/` klasöründe farklı senaryolarla **k6** yük testleri koştum:
+
+| Test Senaryosu | Yük (VU) | Sonuç / p95 |
+| :--- | :--- | :--- |
+| `get-events.js` (Smoke) | 10 VU | **%0 hata**, 231.45 ms p95 |
+| `test-universities.js` (`IMemoryCache`) | 250 VU | **%0 hata**, 1.09 s p95 |
+| `slow-candidates.js` (Detay & Mesaj) | 5 VU | Detay ve mesaj uçlarında **%50 hata** |
+| `get-events-ramp.js` (Stres) | 1.000 VU | Zaman aşımları, **%37.04 hata** |
+| 50–250 VU Ramp Testi | 50–250 VU | Zaman aşımları, 5xx ve `Npgsql TaskCanceledException` |
+
+### Bu Testler Bana Ne Öğretti?
+1. **Cache Hayat Kurtarıyor:** Üniversite/fakülte/bölüm gibi sık okunan ama nadiren değişen verilerde `IMemoryCache` kullanmak, `250 VU` yük altında veritabanına hiç dokunmadan **%0 hata** ile ayakta kalmamızı sağladı.
+2. **Bağlantı Havuzu Sınırı:** Önbelleksiz ve çoklu sorgu çalışan liste uçlarında eşzamanlı istekler arttığında `Npgsql` bağlantı açma/SASL zaman aşımı ve `TaskCanceledException` hataları patladı.
+
+## 3. Kod İncelemesinde Yakaladığım EF Core Hataları
+
+Yük testlerinin ardından repository katmanını ve arka plan işlerini satır satır incelediğimde performans kaybının asıl sebepleri netleşti:
+
+- **Eksik `AsNoTracking()` ve `AsSplitQuery()`:** Sadece okuma yapılan sorgularda change tracker boşuna çalışıyor, ilişkili tablolarda Kartezyen çarpım riski oluşuyordu.
+- **Bellekte Sayma Hatası:** Katılımcı sayısını almak için tüm katılımcı kayıtlarını veritabanından çekmek yerine doğrudan SQL `Count()` kullanılması gerekiyordu.
+- **N+1 Problemi:** Hesap silme akışında her kayıt için ayrı detay sorgusu ve döngü içinde tekrar tekrar `SaveChangesAsync()` çağrılması ciddi gecikme yaratıyordu.
+
+Bu bulgular bana sadece çalışan bir API yazmanın değil, veritabanı bağlantı havuzunu, sorgu projeksiyonlarını ve önbellek stratejisini baştan doğru kurgulamanın önemini gösterdi.
