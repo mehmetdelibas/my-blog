@@ -4,7 +4,6 @@ import { isAuthenticated } from "@/lib/auth";
 import { isGitHubMode } from "@/lib/github";
 
 export const metadata: Metadata = {
-  title: "Stüdyo",
   robots: {
     index: false,
     follow: false,
