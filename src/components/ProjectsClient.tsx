@@ -2,8 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
 import { useLocale } from "@/components/Providers";
 import type { ProjectItem } from "@/lib/site";
+import { PROSE_CLASS, TAG_CHIP_CLASS } from "@/lib/styles";
 
 export interface RenderedProject extends ProjectItem {
   renderedArchitecture: {
@@ -16,45 +18,42 @@ export function ProjectsClient({ projects }: { projects: RenderedProject[] }) {
   const { locale, t } = useLocale();
 
   return (
-    <div className="pt-6">
-      <header className="mb-4 border-b border-border pb-8">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
-          {t.projects.title}
-        </h1>
-        <p className="mt-3 text-base leading-relaxed text-ink-muted sm:text-lg">
-          {t.projects.subtitle}
-        </p>
-      </header>
+    <div className="space-y-8">
+      <PageHeader
+        title={t.projects.title}
+        subtitle={t.projects.subtitle}
+        meta={`${projects.length}`}
+      />
 
       {projects.length === 0 ? (
-        <p className="py-12 text-base text-ink-muted">-</p>
+        <p className="py-8 text-[14px] text-ink-muted">-</p>
       ) : (
-        <div className="divide-y divide-border">
+        <section className="divide-y divide-border/70">
           {projects.map((project) => {
             const architectureNode = project.renderedArchitecture[locale];
 
             return (
-              <article key={project.slug} className="space-y-4 py-8 sm:py-10">
-                <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <div className="flex flex-wrap items-baseline gap-3">
-                    <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              <article key={project.slug} className="space-y-3 py-6 first:pt-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex flex-wrap items-baseline gap-2.5">
+                    <h2 className="text-[15px] font-medium tracking-[-0.01em] text-ink">
                       {project.title}
                     </h2>
-                    <span className="font-mono text-[13px] text-ink-muted">
+                    <span className="font-mono text-[12px] tabular-nums text-ink-faint">
                       {project.year}
                     </span>
-                    <span className="rounded bg-surface px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                    <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                       {t.projects.status[project.status]}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-4 font-mono text-[13px] text-ink-muted">
+                  <div className="flex items-center gap-3 font-mono text-[12px] text-ink-faint">
                     {project.repoUrl && (
                       <a
                         href={project.repoUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="transition-colors duration-150 hover:text-accent"
+                        className="transition-colors hover:text-ink"
                       >
                         GitHub ↗
                       </a>
@@ -62,7 +61,7 @@ export function ProjectsClient({ projects }: { projects: RenderedProject[] }) {
                     {project.demoUrl && (
                       <Link
                         href={project.demoUrl}
-                        className="transition-colors duration-150 hover:text-accent"
+                        className="transition-colors hover:text-ink"
                       >
                         {t.projects.demo} ↗
                       </Link>
@@ -70,28 +69,23 @@ export function ProjectsClient({ projects }: { projects: RenderedProject[] }) {
                   </div>
                 </div>
 
-                <p className="text-base leading-relaxed text-ink sm:text-lg">
+                <p className="text-[14px] leading-relaxed text-ink-muted">
                   {project.summary[locale]}
                 </p>
 
                 {architectureNode && (
-                  <div className="pt-2">
-                    <p className="mb-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-accent">
+                  <div className="pt-1">
+                    <p className="mb-1 font-mono text-[11px] uppercase tracking-wider text-ink-faint">
                       {t.projects.architecture}
                     </p>
-                    <div className="prose prose-neutral max-w-none dark:prose-invert">
-                      {architectureNode}
-                    </div>
+                    <div className={PROSE_CLASS}>{architectureNode}</div>
                   </div>
                 )}
 
                 {project.stack.length > 0 && (
-                  <div className="flex flex-wrap gap-2 pt-2">
+                  <div className="flex flex-wrap gap-1.5 pt-1">
                     {project.stack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded bg-surface px-2 py-0.5 font-mono text-[12.5px] text-ink-muted"
-                      >
+                      <span key={tech} className={TAG_CHIP_CLASS}>
                         {tech}
                       </span>
                     ))}
@@ -100,7 +94,7 @@ export function ProjectsClient({ projects }: { projects: RenderedProject[] }) {
               </article>
             );
           })}
-        </div>
+        </section>
       )}
     </div>
   );

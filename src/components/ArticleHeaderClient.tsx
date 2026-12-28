@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useLocale } from "@/components/Providers";
 import type { PostMeta } from "@/lib/posts";
+import { TAG_CHIP_CLASS } from "@/lib/styles";
 
 export function ArticleHeaderClient({ post }: { post: PostMeta }) {
   const { t } = useLocale();
@@ -45,10 +46,7 @@ export function ArticleHeaderClient({ post }: { post: PostMeta }) {
       {post.tags.length > 0 && (
         <div className="mt-5 flex flex-wrap gap-1.5">
           {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-md border border-border bg-surface/60 px-2 py-0.5 font-mono text-[11px] text-ink-muted"
-            >
+            <span key={tag} className={TAG_CHIP_CLASS}>
               #{tag}
             </span>
           ))}

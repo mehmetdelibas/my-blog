@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useLocale } from "@/components/Providers";
+import { PageHeader } from "@/components/PageHeader";
 import { PostRow } from "@/components/PostRow";
+import { useLocale } from "@/components/Providers";
 import type { PostMeta } from "@/lib/posts";
 
 export function BlogListClient({
@@ -22,19 +23,11 @@ export function BlogListClient({
 
   return (
     <div className="space-y-8">
-      <header className="space-y-3">
-        <div className="flex items-baseline justify-between">
-          <h1 className="text-[22px] font-medium tracking-[-0.02em] text-ink">
-            {t.blog.title}
-          </h1>
-          <span className="font-mono text-[12px] text-ink-faint">
-            {t.blog.postCount(filteredPosts.length)}
-          </span>
-        </div>
-        <p className="text-[15px] leading-relaxed text-ink-muted">
-          {t.blog.subtitle}
-        </p>
-
+      <PageHeader
+        title={t.blog.title}
+        subtitle={t.blog.subtitle}
+        meta={t.blog.postCount(filteredPosts.length)}
+      >
         {tags.length > 0 && (
           <div className="flex flex-wrap gap-3 pt-2 font-mono text-[12px]">
             <button
@@ -66,7 +59,7 @@ export function BlogListClient({
             ))}
           </div>
         )}
-      </header>
+      </PageHeader>
 
       <section>
         {filteredPosts.length === 0 ? (

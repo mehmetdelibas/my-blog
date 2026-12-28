@@ -147,7 +147,7 @@ export function renderMarkdownPreview(markdown: string): string {
 
   if (inCodeBlock) {
     html.push(
-      `<pre class="my-4 overflow-x-auto rounded-lg border border-[#2d3139] bg-[#181a1f] p-4 font-mono text-[13px] leading-relaxed text-[#f0f2f5]"><code>${escapeHtml(
+      `<pre class="my-4 overflow-x-auto rounded-lg border border-border bg-surface p-4 font-mono text-[0.82rem] leading-relaxed text-ink"><code>${escapeHtml(
         codeLines.join("\n")
       )}</code></pre>`
     );

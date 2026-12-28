@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import { ArticleHeaderClient } from "@/components/ArticleHeaderClient";
 import { ArticleNavClient } from "@/components/ArticleNavClient";
 import { MDXComponents } from "@/components/MDXComponents";
+import { PROSE_CLASS } from "@/lib/styles";
 import {
   getAdjacentPosts,
   getAllPostMeta,
@@ -54,7 +55,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     <article>
       <ArticleHeaderClient post={meta} />
 
-      <div className="prose prose-neutral dark:prose-invert">
+      <div className={PROSE_CLASS}>
         <MDXRemote
           source={post.content}
           components={MDXComponents}
