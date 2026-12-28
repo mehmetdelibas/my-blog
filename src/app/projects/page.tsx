@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ProjectsClient } from "@/components/ProjectsClient";
+import { ProjectsClient, type RenderedProject } from "@/components/ProjectsClient";
+import { renderMdxContent } from "@/lib/mdx";
 import { getAllProjects } from "@/lib/projects";
 
 export const metadata: Metadata = {
@@ -8,6 +9,17 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
-  const projects = getAllProjects();
+  const rawProjects = getAllProjects();
+
+  const projects: RenderedProject[] = rawProjects.map((project) => ({
+    ...project,
+    renderedArchitecture: {
+      tr: renderMdxContent(project.architecture.tr || ""),
+      en: renderMdxContent(
+        project.architecture.en || project.architecture.tr || ""
+      ),
+    },
+  }));
+
   return <ProjectsClient projects={projects} />;
 }

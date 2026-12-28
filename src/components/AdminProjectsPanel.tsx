@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ExternalLink, Plus, Save, Trash2 } from "lucide-react";
+import { MarkdownPreviewEditor } from "@/components/MarkdownPreviewEditor";
 import { useLocale } from "@/components/Providers";
 import type { ProjectItem } from "@/lib/site";
 
@@ -344,30 +345,46 @@ export function AdminProjectsPanel() {
           </div>
 
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-[12px] font-medium text-ink-muted">
-              {locale === "tr" ? "Mimari Notu (TR)" : "Architecture Note (TR)"}
-            </label>
-            <textarea
-              rows={3}
+            <MarkdownPreviewEditor
+              label={
+                locale === "tr"
+                  ? "Mimari Notu (TR — MDX / Markdown)"
+                  : "Architecture Note (TR — MDX / Markdown)"
+              }
               value={architectureTr}
-              onChange={(e) => setArchitectureTr(e.target.value)}
-              placeholder="Nasıl çalışıyor, hangi mimari kararlar alındı?"
-              className="w-full resize-y rounded-lg border border-border bg-surface/30 px-3 py-2 text-[13.5px] leading-relaxed text-ink outline-none transition-colors focus:border-ink/40 focus:bg-canvas"
+              onChange={setArchitectureTr}
+              rows={8}
+              writeLabel={t.admin.writeTab}
+              previewLabel={t.admin.previewTab}
+              emptyPreviewLabel={
+                locale === "tr"
+                  ? "Önizlenecek içerik yok..."
+                  : "Nothing to preview yet..."
+              }
+              placeholder={
+                "## Mimari\n\n- **Backend:** .NET / Node.js\n- **Veritabanı:** PostgreSQL\n\n```ts\nconsole.log('Merhaba');\n```"
+              }
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-[12px] font-medium text-ink-muted">
-              {locale === "tr"
-                ? "Mimari Notu (EN — opsiyonel)"
-                : "Architecture Note (EN — optional)"}
-            </label>
-            <textarea
-              rows={2}
+            <MarkdownPreviewEditor
+              label={
+                locale === "tr"
+                  ? "Mimari Notu (EN — MDX / Markdown, opsiyonel)"
+                  : "Architecture Note (EN — MDX / Markdown, optional)"
+              }
               value={architectureEn}
-              onChange={(e) => setArchitectureEn(e.target.value)}
-              placeholder="How it works and key architectural decisions..."
-              className="w-full resize-y rounded-lg border border-border bg-surface/30 px-3 py-2 text-[13.5px] leading-relaxed text-ink outline-none transition-colors focus:border-ink/40 focus:bg-canvas"
+              onChange={setArchitectureEn}
+              rows={6}
+              writeLabel={t.admin.writeTab}
+              previewLabel={t.admin.previewTab}
+              emptyPreviewLabel={
+                locale === "tr"
+                  ? "Boş bırakılırsa TR notu kullanılır."
+                  : "Falls back to TR note if left empty."
+              }
+              placeholder="## Architecture\n\nHow it works and key architectural trade-offs..."
             />
           </div>
 
