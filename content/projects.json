@@ -1,5 +1,36 @@
 [
   {
+    "slug": "bitphishder",
+    "title": "BitPhishder",
+    "year": "2026",
+    "summary": {
+      "tr": "Makine öğrenmesi, FastAPI, IMAP/Gmail API işçileri ve Manifest V3 Chrome eklentisi ile gerçek zamanlı oltalama (phishing) e-posta tespit sistemi.",
+      "en": "Real-time phishing email detection system combining Scikit-learn ML pipeline, FastAPI backend, IMAP/Gmail API workers, and a Manifest V3 Chrome extension."
+    },
+    "architecture": {
+      "tr": "## Mimari\n\n**BitPhishder**, webmail istemcilerinde (Gmail, Outlook/Hotmail ve kurumsal webmail) ve arka planda gelen e-postalarda gerçek zamanlı oltalama (phishing) tespiti yapan uçtan uca bir siber güvenlik aracıdır.\n\n- **ML Pipeline:** `Scikit-learn` tabanlı `FeatureUnion` ile kelime (`1-2 gram`) ve karakter (`3-5 char_wb`) TF-IDF vektörleri birleştirilerek `LogisticRegression`, `MultinomialNB` ve `CalibratedLinearSVC` modelleri karşılaştırılır; en yüksek F1 skorlu model `joblib` ile dışa aktarılır.\n- **Backend & Kuyruk:** `FastAPI` + `Uvicorn` üzerinde çalışan yerel API sunucusu (`/analyze`, `/health`), modeli bellekte tutar (`lifespan`) ve tespit edilen uyarıları `SQLite` tabanlı `alerts.db` kuyruğunda saklar.\n- **Otomatik Mail Tarama:** Arka plan işçileri (`threading.Thread`) `IMAP` (App Password) veya `OAuth2` (Access/Refresh Token ile Gmail API) üzerinden posta kutusunu periyodik tarar.\n- **İstemci Katmanı:** `Manifest V3` Chrome eklentisi (`background.js` service worker, `content.js`, `ml_engine.js`) hem sunucudan uyarı çekip Windows bildirimi üretir hem de tarayıcı içi analiz yapabilir.\n\n## Aktif Geri Bildirim Döngüsü\n\nKullanıcıların yanlış pozitif/negatif olarak işaretlediği e-postalar `data/feedback` ve `data/feedback_archive/all_feedback.json` üzerinde tekilleştirilir. Eğitim sırasında `data leakage` oluşmaması için geri bildirim örnekleri yalnızca `X_train` setine `FEEDBACK_REPEAT = 5` ağırlığıyla eklenir.\n\n```python\n# Kelime ve karakter n-gram TF-IDF birlesimi\nFeatureUnion([\n    (\"word_tfidf\", TfidfVectorizer(max_features=30000, ngram_range=(1, 2), sublinear_tf=True)),\n    (\"char_tfidf\", TfidfVectorizer(analyzer=\"char_wb\", max_features=30000, ngram_range=(3, 5), sublinear_tf=True))\n])",
+      "en": "## Architecture\n\n**BitPhishder** is an end-to-end phishing email detection system designed for Gmail, Outlook/Hotmail, and institutional webmail clients with background mailbox monitoring.\n\n- **ML Pipeline:** Combines word (`1-2 gram`) and character (`3-5 char_wb`) TF-IDF features via `FeatureUnion` and benchmarks `LogisticRegression`, `MultinomialNB`, and `CalibratedLinearSVC`. The best F1-score pipeline is exported with `joblib` and synced to JS weights (`model_weights.json`).\n- **Backend & Alert Queue:** A local `FastAPI` + `Uvicorn` server loads the model into memory on startup (`lifespan`), exposes `/analyze` and `/health` endpoints, and persists detections in an `SQLite` alert store (`alerts.db`).\n- **Automated Mail Connectors:** Background worker threads poll mailboxes via `IMAP` or `Gmail API` (`OAuth2` Access/Refresh tokens).\n- **Chrome Extension (Manifest V3):** Uses a service worker (`background.js`), `content.js`, and `ml_engine.js` to display real-time desktop notifications and inspect webmail content directly in the browser.\n\n## Active Feedback Loop\n\nUser-submitted feedback is deduplicated into `all_feedback.json` and injected exclusively into `X_train` (`FEEDBACK_REPEAT = 5`) during retraining to prevent data leakage against the held-out test set.\n\n```python\n# Word and character n-gram TF-IDF union\nFeatureUnion([\n    (\"word_tfidf\", TfidfVectorizer(max_features=30000, ngram_range=(1, 2), sublinear_tf=True)),\n    (\"char_tfidf\", TfidfVectorizer(analyzer=\"char_wb\", max_features=30000, ngram_range=(3, 5), sublinear_tf=True))\n])"
+    },
+    "highlights": {
+      "tr": [],
+      "en": []
+    },
+    "stack": [
+      "Python",
+      "FastAPI",
+      "Uvicorn",
+      "Scikit-learn",
+      "SQLite",
+      "IMAP",
+      "OAuth2",
+      "Chrome Extension",
+      "JavaScript",
+      "Pandas"
+    ],
+    "status": "wip",
+    "repoUrl": "https://github.com/mehmetdelibas/siber"
+  },
+  {
     "slug": "univibe",
     "title": "UniVibe",
     "year": "2026",
