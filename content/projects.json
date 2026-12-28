@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "slug": "univibe",
+    "title": "UniVibe",
+    "year": "2026",
+    "summary": {
+      "tr": "Clean Architecture, SignalR canlı sohbet ve k6 yük testi doğrulaması içeren çok platformlu kampüs etkinlik ve topluluk platformu.",
+      "en": "Multi-platform campus event and community ecosystem built with Clean Architecture, SignalR real-time chat, and k6 load testing."
+    },
+    "architecture": {
+      "tr": "API, Application, Domain ve Infrastructure katmanlarına ayrılmış ASP.NET Core 8 Web API (PostgreSQL/Supabase, EF Core, Npgsql) üzerine kurulu. Gerçek zamanlı etkinlik sohbeti SignalR (/hubs/event-chat), arka plan işleri ise Hangfire ile yönetiliyor. OpenAPI, Scalar ve Hangfire Dashboard yalnızca Development ortamına kısıtlı. Web istemcisi React 19 + TypeScript + Tailwind CSS (Vercel), mobil istemci React Native (Expo) ile geliştirildi. Grafana k6 testlerinde IMemoryCache destekli /api/universities ucu 250 VU altında %0 hata ile ayakta kalırken, önbelleksiz liste uçlarındaki eşzamanlılık testleri Npgsql bağlantı havuzu darboğazlarını ortaya çıkarıp projeksiyon, AsNoTracking ve short-TTL cache ihtiyacını doğruladı.",
+      "en": "Layered Clean Architecture backend using ASP.NET Core 8 Web API, PostgreSQL (Supabase), EF Core, and Npgsql. Real-time event chat runs on SignalR (/hubs/event-chat) while background jobs are orchestrated via Hangfire. OpenAPI, Scalar UI, and Hangfire Dashboard are gated to Development environments. Clients include a React 19 + TypeScript + Tailwind CSS web app (Vercel) and a React Native (Expo) mobile client. Grafana k6 load tests showed IMemoryCache absorbing 250 VUs with a 0% error rate on lookup endpoints, while uncached multi-query endpoints surfaced Npgsql pool pressure—guiding read projections, AsNoTracking, and short-TTL caching."
+    },
+    "highlights": {
+      "tr": [],
+      "en": []
+    },
+    "stack": [
+      "ASP.NET Core 8",
+      "C#",
+      "Clean Architecture",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS",
+      "React Native",
+      "Expo",
+      "PostgreSQL",
+      "Supabase",
+      "SignalR",
+      "Hangfire",
+      "Grafana k6",
+      "Docker"
+    ],
+    "status": "active",
+    "repoUrl": "https://github.com/univibe67/UNIVIBE",
+    "demoUrl": "https://univibe-three.vercel.app/"
+  }
+]
