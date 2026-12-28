@@ -95,22 +95,121 @@ export async function upsertPostOnGitHub(params: {
   };
 }
 
-export async function deletePostOnGitHub(params: {
-  slug: string;
-  message: string;
-}): Promise<void> {
+export async function listPostsFromGitHub(): Promise<
+  Array<{ fileName: string; content: string }>
+> {
   const config = getGitHubConfig();
   if (!config) {
     throw new Error("GitHub Contents API is not configured.");
   }
 
-  const filePath = `content/posts/${params.slug}.mdx`;
-  const existingSha = await fetchGitHubFileSha(config, filePath);
-  if (!existingSha) {
-    return;
+  const listUrl = `https://api.github.com/repos/${config.repo}/contents/content/posts?ref=${encodeURIComponent(
+    config.branch
+  )}`;
+
+  const listResponse = await fetch(listUrl, {
+    headers: {
+      Authorization: `Bearer ${config.token}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    cache: "no-store",
+  });
+
+  if (listResponse.status === 404) {
+    return [];
   }
 
-  const url = `https://api.github.com/repos/${config.repo}/contents/${filePath}`;
+  if (!listResponse.ok) {
+    const text = await listResponse.text();
+    throw new Error(`GitHub list failed (${listResponse.status}): ${text}`);
+  }
+
+  const entries = (await listResponse.json()) as Array<{
+    name: string;
+    path: string;
+    type: string;
+    download_url: string | null;
+  }>;
+
+  const postEntries = entries.filter(
+    (entry) =>
+      entry.type === "file" &&
+      (entry.name.endsWith(".mdx") || entry.name.endsWith(".md"))
+  );
+
+  const files = await Promise.all(
+    postEntries.map(async (entry) => {
+      const fileUrl = `https://api.github.com/repos/${config.repo}/contents/${entry.path}?ref=${encodeURIComponent(
+        config.branch
+      )}`;
+      const res = await fetch(fileUrl, {
+        headers: {
+          Authorization: `Bearer ${config.token}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        cache: "no-store",
+      });
+
+      if (!res.ok) {
+        return null;
+      }
+
+      const data = (await res.json()) as {
+        content?: string;
+        encoding?: string;
+      };
+
+      if (!data.content) return null;
+
+      const decoded = Buffer.from(
+        data.content.replace(/\n/g, ""),
+        "base64"
+      ).toString("utf8");
+
+      return { fileName: entry.name, content: decoded };
+    })
+  );
+
+  return files.filter(
+    (f): f is { fileName: string; content: string } => f !== null
+  );
+}
+
+export async function deletePostOnGitHub(params: {
+  slug: string;
+  message: string;
+}): Promise<{ path: string; commitUrl?: string }> {
+  const config = getGitHubConfig();
+  if (!config) {
+    throw new Error("GitHub Contents API is not configured.");
+  }
+
+  const candidates = [
+    `content/posts/${params.slug}.mdx`,
+    `content/posts/${params.slug}.md`,
+  ];
+
+  let targetPath: string | null = null;
+  let existingSha: string | null = null;
+
+  for (const candidate of candidates) {
+    const sha = await fetchGitHubFileSha(config, candidate);
+    if (sha) {
+      targetPath = candidate;
+      existingSha = sha;
+      break;
+    }
+  }
+
+  if (!targetPath || !existingSha) {
+    throw new Error(
+      `Post "${params.slug}" was not found on GitHub (${config.repo}@${config.branch}).`
+    );
+  }
+
+  const url = `https://api.github.com/repos/${config.repo}/contents/${targetPath}`;
   const response = await fetch(url, {
     method: "DELETE",
     headers: {
@@ -130,4 +229,13 @@ export async function deletePostOnGitHub(params: {
     const text = await response.text();
     throw new Error(`GitHub delete failed (${response.status}): ${text}`);
   }
+
+  const data = (await response.json()) as {
+    commit?: { html_url?: string };
+  };
+
+  return {
+    path: targetPath,
+    commitUrl: data.commit?.html_url,
+  };
 }

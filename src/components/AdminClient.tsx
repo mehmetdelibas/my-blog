@@ -89,6 +89,7 @@ export function AdminClient({
 
   const [activeTab, setActiveTab] = useState<"write" | "preview">("write");
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     message: string;
@@ -220,16 +221,60 @@ export function AdminClient({
   };
 
   const handleDelete = async () => {
-    if (!selectedSlug) return;
+    if (!selectedSlug || deleting) return;
     if (!window.confirm(t.admin.confirmDelete)) return;
 
-    const res = await fetch(
-      `/api/posts?slug=${encodeURIComponent(selectedSlug)}`,
-      { method: "DELETE" }
-    );
-    if (res.ok) {
-      startNewPost();
-      await loadPosts();
+    const targetSlug = selectedSlug;
+    setDeleting(true);
+    setFeedback(null);
+
+    try {
+      const res = await fetch(
+        `/api/posts?slug=${encodeURIComponent(targetSlug)}`,
+        { method: "DELETE" }
+      );
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        mode?: StorageMode;
+        commitUrl?: string;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        setFeedback({
+          type: "error",
+          message:
+            data.error ||
+            `Silme başarısız oldu (HTTP ${res.status}). GITHUB_TOKEN yetkisini (Contents: Read and write) ve repo ayarlarını kontrol et.`,
+        });
+        return;
+      }
+
+      setPosts((prev) => prev.filter((p) => p.slug !== targetSlug));
+      setSelectedSlug(null);
+      setTitle("");
+      setSlug("");
+      setPublishedAt(todayIso());
+      setSummary("");
+      setTags("not");
+      setDraft(false);
+      setContent("");
+      setActiveTab("write");
+      setFeedback({
+        type: "success",
+        message:
+          data.mode === "github"
+            ? "Yazı GitHub reposundan silindi. Canlı siteden düşmesi için Vercel yeniden deploy oluyor (~30-60 sn)."
+            : "Yazı silindi.",
+        link: data.commitUrl,
+      });
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "Silme sırasında ağ hatası oluştu.",
+      });
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -518,11 +563,12 @@ export function AdminClient({
           {selectedSlug && (
             <button
               type="button"
+              disabled={deleting}
               onClick={handleDelete}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 px-3.5 py-2 text-[13px] text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 px-3.5 py-2 text-[13px] text-red-600 transition-colors hover:bg-red-500/10 disabled:opacity-50 dark:text-red-400"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              {t.admin.deleteButton}
+              {deleting ? "..." : t.admin.deleteButton}
             </button>
           )}
         </div>

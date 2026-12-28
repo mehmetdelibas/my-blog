@@ -4,24 +4,57 @@ import { isAuthenticated } from "@/lib/auth";
 import {
   deletePostOnGitHub,
   isGitHubMode,
+  listPostsFromGitHub,
   upsertPostOnGitHub,
 } from "@/lib/github";
 import {
   deletePostLocally,
   getAllPosts,
+  parsePostFile,
   sanitizeSlug,
   savePostLocally,
   serializePostMdx,
 } from "@/lib/posts";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const authed = await isAuthenticated();
+  const githubMode = isGitHubMode();
+
+  if (authed && githubMode) {
+    try {
+      const remoteFiles = await listPostsFromGitHub();
+      const posts = remoteFiles
+        .map((file) => parsePostFile(file.fileName, file.content))
+        .sort((a, b) => {
+          if (a.publishedAt !== b.publishedAt) {
+            return a.publishedAt < b.publishedAt ? 1 : -1;
+          }
+          return a.slug < b.slug ? 1 : -1;
+        });
+
+      return NextResponse.json({ posts, storageMode: "github" });
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to read posts from GitHub.";
+      const fallbackPosts = getAllPosts({ includeDrafts: true });
+      return NextResponse.json({
+        posts: fallbackPosts,
+        storageMode: "github",
+        warning: message,
+      });
+    }
+  }
+
   const posts = getAllPosts({ includeDrafts: authed });
   return NextResponse.json({
     posts: authed
       ? posts
       : posts.map(({ content: _content, ...meta }) => meta),
-    storageMode: isGitHubMode() ? "github" : "local",
+    storageMode: githubMode ? "github" : "local",
   });
 }
 
@@ -91,6 +124,16 @@ export async function POST(request: Request) {
       });
     }
 
+    if (process.env.VERCEL) {
+      return NextResponse.json(
+        {
+          error:
+            "Canlıda (Vercel) yazmak için GITHUB_TOKEN ve GITHUB_REPO ortam değişkenlerini eklemelisin.",
+        },
+        { status: 503 }
+      );
+    }
+
     savePostLocally(slug, mdx);
     revalidatePath("/");
     revalidatePath("/blog");
@@ -124,19 +167,42 @@ export async function DELETE(request: Request) {
     }
 
     if (isGitHubMode()) {
-      await deletePostOnGitHub({
+      const result = await deletePostOnGitHub({
         slug,
         message: `delete post: ${slug}`,
       });
-      return NextResponse.json({ ok: true, slug, mode: "github" });
+      return NextResponse.json({
+        ok: true,
+        slug,
+        mode: "github",
+        path: result.path,
+        commitUrl: result.commitUrl,
+      });
+    }
+
+    if (process.env.VERCEL) {
+      return NextResponse.json(
+        {
+          error:
+            "Canlıda (Vercel) silmek için GITHUB_TOKEN ve GITHUB_REPO ortam değişkenlerini eklemelisin.",
+        },
+        { status: 503 }
+      );
     }
 
     const deleted = deletePostLocally(slug);
+    if (!deleted) {
+      return NextResponse.json(
+        { error: `Post "${slug}" not found locally.` },
+        { status: 404 }
+      );
+    }
+
     revalidatePath("/");
     revalidatePath("/blog");
     revalidatePath(`/blog/${slug}`);
 
-    return NextResponse.json({ ok: deleted, slug, mode: "local" });
+    return NextResponse.json({ ok: true, slug, mode: "local" });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Failed to delete post";

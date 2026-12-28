@@ -75,7 +75,7 @@ function parseTags(raw: unknown): string[] {
   return [];
 }
 
-function parsePostFile(fileName: string, raw: string): Post {
+export function parsePostFile(fileName: string, raw: string): Post {
   const slug = fileName.replace(/\.mdx?$/, "");
   const { data, content } = matter(raw);
   const stats = readingTime(content);
