@@ -50,8 +50,8 @@ async function fetchGitHubFileSha(
   return data.sha ?? null;
 }
 
-export async function upsertPostOnGitHub(params: {
-  slug: string;
+export async function upsertFileOnGitHub(params: {
+  filePath: string;
   content: string;
   message: string;
 }): Promise<{ path: string; commitUrl?: string }> {
@@ -60,10 +60,9 @@ export async function upsertPostOnGitHub(params: {
     throw new Error("GitHub Contents API is not configured.");
   }
 
-  const filePath = `content/posts/${params.slug}.mdx`;
-  const existingSha = await fetchGitHubFileSha(config, filePath);
+  const existingSha = await fetchGitHubFileSha(config, params.filePath);
 
-  const url = `https://api.github.com/repos/${config.repo}/contents/${filePath}`;
+  const url = `https://api.github.com/repos/${config.repo}/contents/${params.filePath}`;
   const response = await fetch(url, {
     method: "PUT",
     headers: {
@@ -90,9 +89,55 @@ export async function upsertPostOnGitHub(params: {
   };
 
   return {
-    path: filePath,
+    path: params.filePath,
     commitUrl: data.commit?.html_url,
   };
+}
+
+export async function readFileFromGitHub(filePath: string): Promise<string | null> {
+  const config = getGitHubConfig();
+  if (!config) {
+    throw new Error("GitHub Contents API is not configured.");
+  }
+
+  const url = `https://api.github.com/repos/${config.repo}/contents/${filePath}?ref=${encodeURIComponent(
+    config.branch
+  )}`;
+
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${config.token}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    cache: "no-store",
+  });
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`GitHub read failed (${response.status}): ${text}`);
+  }
+
+  const data = (await response.json()) as { content?: string };
+  if (!data.content) return null;
+
+  return Buffer.from(data.content.replace(/\n/g, ""), "base64").toString("utf8");
+}
+
+export async function upsertPostOnGitHub(params: {
+  slug: string;
+  content: string;
+  message: string;
+}): Promise<{ path: string; commitUrl?: string }> {
+  return upsertFileOnGitHub({
+    filePath: `content/posts/${params.slug}.mdx`,
+    content: params.content,
+    message: params.message,
+  });
 }
 
 export async function listPostsFromGitHub(): Promise<

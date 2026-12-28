@@ -4,9 +4,15 @@ import Link from "next/link";
 import { useLocale } from "@/components/Providers";
 import { PostRow } from "@/components/PostRow";
 import type { PostMeta } from "@/lib/posts";
-import { SITE_CONFIG } from "@/lib/site";
+import { SITE_CONFIG, type ProjectItem } from "@/lib/site";
 
-export function HomeClient({ latestPosts }: { latestPosts: PostMeta[] }) {
+export function HomeClient({
+  latestPosts,
+  projects,
+}: {
+  latestPosts: PostMeta[];
+  projects: ProjectItem[];
+}) {
   const { locale, t } = useLocale();
 
   return (
@@ -64,52 +70,56 @@ export function HomeClient({ latestPosts }: { latestPosts: PostMeta[] }) {
           </Link>
         </div>
 
-        <div className="flex flex-col divide-y divide-border/70">
-          {SITE_CONFIG.projects.map((project) => (
-            <div
-              key={project.slug}
-              className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline gap-2.5">
-                  <Link
-                    href="/projects"
-                    className="text-[15px] font-medium text-ink underline-offset-4 hover:underline hover:decoration-border"
-                  >
-                    {project.title}
-                  </Link>
-                  <span className="font-mono text-[12px] text-ink-faint">
-                    {project.year}
-                  </span>
+        {projects.length === 0 ? (
+          <p className="py-3 text-[14px] text-ink-muted">-</p>
+        ) : (
+          <div className="flex flex-col divide-y divide-border/70">
+            {projects.map((project) => (
+              <div
+                key={project.slug}
+                className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline gap-2.5">
+                    <Link
+                      href="/projects"
+                      className="text-[15px] font-medium text-ink underline-offset-4 hover:underline hover:decoration-border"
+                    >
+                      {project.title}
+                    </Link>
+                    <span className="font-mono text-[12px] text-ink-faint">
+                      {project.year}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[14px] leading-relaxed text-ink-muted">
+                    {project.summary[locale]}
+                  </p>
                 </div>
-                <p className="mt-0.5 text-[14px] leading-relaxed text-ink-muted">
-                  {project.summary[locale]}
-                </p>
-              </div>
 
-              <div className="flex shrink-0 items-center gap-3 pt-1 font-mono text-[12px] text-ink-faint sm:pt-0">
-                {project.repoUrl && (
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="transition-colors hover:text-ink"
-                  >
-                    GitHub ↗
-                  </a>
-                )}
-                {project.demoUrl && (
-                  <Link
-                    href={project.demoUrl}
-                    className="transition-colors hover:text-ink"
-                  >
-                    {t.projects.demo} ↗
-                  </Link>
-                )}
+                <div className="flex shrink-0 items-center gap-3 pt-1 font-mono text-[12px] text-ink-faint sm:pt-0">
+                  {project.repoUrl && (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="transition-colors hover:text-ink"
+                    >
+                      GitHub ↗
+                    </a>
+                  )}
+                  {project.demoUrl && (
+                    <Link
+                      href={project.demoUrl}
+                      className="transition-colors hover:text-ink"
+                    >
+                      {t.projects.demo} ↗
+                    </Link>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

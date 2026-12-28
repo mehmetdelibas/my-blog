@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProjectsClient } from "@/components/ProjectsClient";
+import { getAllProjects } from "@/lib/projects";
 
 export const metadata: Metadata = {
   title: "Projeler",
@@ -7,5 +8,6 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
-  return <ProjectsClient />;
+  const projects = getAllProjects();
+  return <ProjectsClient projects={projects} />;
 }

@@ -13,6 +13,7 @@ import {
   Save,
   Trash2,
 } from "lucide-react";
+import { AdminProjectsPanel } from "@/components/AdminProjectsPanel";
 import { useLocale } from "@/components/Providers";
 import type { Post } from "@/lib/posts";
 
@@ -88,6 +89,7 @@ export function AdminClient({
   const [content, setContent] = useState("");
 
   const [activeTab, setActiveTab] = useState<"write" | "preview">("write");
+  const [section, setSection] = useState<"posts" | "projects">("posts");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -348,14 +350,16 @@ export function AdminClient({
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={startNewPost}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-[13px] text-ink transition-colors hover:bg-surface"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            {t.admin.newPost}
-          </button>
+          {section === "posts" && (
+            <button
+              type="button"
+              onClick={startNewPost}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-[13px] text-ink transition-colors hover:bg-surface"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              {t.admin.newPost}
+            </button>
+          )}
           <button
             type="button"
             onClick={handleLogout}
@@ -367,6 +371,36 @@ export function AdminClient({
         </div>
       </header>
 
+      {/* Section Switcher: Posts / Projects */}
+      <div className="flex items-center gap-5 border-b border-border/70 text-[13.5px]">
+        <button
+          type="button"
+          onClick={() => setSection("posts")}
+          className={`border-b-2 pb-2.5 transition-colors ${
+            section === "posts"
+              ? "border-ink font-medium text-ink"
+              : "border-transparent text-ink-muted hover:text-ink"
+          }`}
+        >
+          {t.nav.blog}
+        </button>
+        <button
+          type="button"
+          onClick={() => setSection("projects")}
+          className={`border-b-2 pb-2.5 transition-colors ${
+            section === "projects"
+              ? "border-ink font-medium text-ink"
+              : "border-transparent text-ink-muted hover:text-ink"
+          }`}
+        >
+          {t.nav.projects}
+        </button>
+      </div>
+
+      {section === "projects" ? (
+        <AdminProjectsPanel />
+      ) : (
+        <>
       {/* Post Picker Strip */}
       <div className="space-y-2">
         <p className="font-mono text-[11px] uppercase tracking-wider text-ink-faint">
@@ -573,6 +607,8 @@ export function AdminClient({
           )}
         </div>
       </form>
+        </>
+      )}
     </div>
   );
 }
