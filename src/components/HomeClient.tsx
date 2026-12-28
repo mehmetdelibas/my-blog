@@ -82,7 +82,7 @@ export function HomeClient({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2.5">
                     <Link
-                      href="/projects"
+                      href={`/projects/${project.slug}`}
                       className="text-[15px] font-medium text-ink underline-offset-4 hover:underline hover:decoration-border"
                     >
                       {project.title}

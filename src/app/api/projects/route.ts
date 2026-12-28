@@ -169,6 +169,7 @@ export async function POST(request: Request) {
     saveProjectsLocally(nextList);
     revalidatePath("/");
     revalidatePath("/projects");
+    revalidatePath(`/projects/${slug}`);
 
     return NextResponse.json({
       ok: true,
@@ -236,6 +237,7 @@ export async function DELETE(request: Request) {
     saveProjectsLocally(nextList);
     revalidatePath("/");
     revalidatePath("/projects");
+    revalidatePath(`/projects/${slug}`);
 
     return NextResponse.json({
       ok: true,

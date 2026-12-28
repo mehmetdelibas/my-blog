@@ -36,8 +36,14 @@ export const DICTIONARY: Record<
       subtitle: string;
       architecture: string;
       highlights: string;
+      techStack: string;
       repo: string;
       demo: string;
+      readNotes: string;
+      backToProjects: string;
+      previous: string;
+      next: string;
+      projectCount: (n: number) => string;
       status: Record<"active" | "shipped" | "wip", string>;
     };
     admin: {
@@ -110,8 +116,14 @@ export const DICTIONARY: Record<
         "Üzerinde çalıştığım ürünler, küçük geliştirici araçları ve mimari notlar.",
       architecture: "Mimari Notu",
       highlights: "Öne Çıkanlar",
+      techStack: "Teknolojiler",
       repo: "Kod",
       demo: "İncele",
+      readNotes: "Detay",
+      backToProjects: "Projelere dön",
+      previous: "Önceki proje",
+      next: "Sonraki proje",
+      projectCount: (n) => `${n} proje`,
       status: {
         active: "Aktif",
         shipped: "Yayında",
@@ -188,8 +200,14 @@ export const DICTIONARY: Record<
         "Products, small developer tools, and architecture notes I am building or maintaining.",
       architecture: "Architecture Note",
       highlights: "Highlights",
+      techStack: "Tech Stack",
       repo: "Repo",
       demo: "Live",
+      readNotes: "Read notes",
+      backToProjects: "Back to Projects",
+      previous: "Previous project",
+      next: "Next project",
+      projectCount: (n) => `${n} ${n === 1 ? "project" : "projects"}`,
       status: {
         active: "Active",
         shipped: "Shipped",
