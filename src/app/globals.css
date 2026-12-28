@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #ffffff;
+  --surface: #f5f5f5;
+  --surface-hover: #efefef;
+  --border: #e5e5e5;
+  --ink: #171717;
+  --ink-muted: #525252;
+  --ink-faint: #737373;
+  --accent: #171717;
+  --selection-bg: #171717;
+  --selection-ink: #ffffff;
+}
+
+.dark {
+  --bg: #111010;
+  --surface: #181818;
+  --surface-hover: #222222;
+  --border: #262626;
+  --ink: #e5e5e5;
+  --ink-muted: #a3a3a3;
+  --ink-faint: #8a8a8a;
+  --accent: #e5e5e5;
+  --selection-bg: #e5e5e5;
+  --selection-ink: #111010;
+}
+
+html {
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-ink);
+}
+
+.editorial-link {
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 150ms ease, color 150ms ease;
+}
+
+.editorial-link:hover {
+  text-decoration-color: var(--ink);
+}
+
+/* Shiki / rehype-pretty-code dual theme */
+[data-rehype-pretty-code-figure] {
+  margin: 1.5rem 0;
+}
+
+[data-rehype-pretty-code-figure] pre {
+  background-color: var(--surface) !important;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+[data-rehype-pretty-code-title] {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-top-left-radius: 0.5rem;
+  border-top-right-radius: 0.5rem;
+  padding: 0.45rem 1rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+[data-rehype-pretty-code-title] + pre {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+code[data-theme*=" "],
+code[data-theme*=" "] span {
+  color: var(--shiki-light);
+  background-color: transparent;
+}
+
+.dark code[data-theme*=" "],
+.dark code[data-theme*=" "] span {
+  color: var(--shiki-dark);
+  background-color: transparent;
+}
+
+[data-line] {
+  padding: 0 0.25rem;
+  border-left: 2px solid transparent;
+}
+
+[data-highlighted-line] {
+  background-color: var(--surface-hover);
+  border-left-color: var(--ink-muted);
+}

@@ -1,0 +1,36 @@
+---
+title: "Minimalist Yazılım Mimarisi ve Az Parçayla Yaşamak"
+publishedAt: "2026-12-14"
+summary: "Gereksiz soyutlamalardan kaçınarak bakımı kolay Next.js ve TypeScript projeleri kurmak üzerine kısa notlar."
+tags: ["yazılım", "mimari", "typescript"]
+draft: false
+---
+
+Bir projeye başlarken en büyük tuzak, henüz var olmayan problemler için mimari kurmaktır. Oysa iyi bir yazılım, ihtiyacınız olan en az parçayla çalışan ve gerektiğinde kolayca değiştirilebilen yazılımdır.
+
+Bu blogda ayrı bir veritabanı veya headless CMS yerine yalnızca dosya sistemi ve `gray-matter` kullanıyorum. İşte yazıları kronolojik olarak sıralayan fonksiyonun özü:
+
+```ts title="src/lib/posts.ts"
+export function getAllPosts(includeDrafts = false): Post[] {
+  const files = fs
+    .readdirSync(POSTS_DIR)
+    .filter((file) => file.endsWith(".mdx"));
+
+  return files
+    .map((file) => parsePostFile(file))
+    .filter((post) => includeDrafts || !post.draft)
+    .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
+}
+```
+
+<Callout title="Neden bu yaklaşım işe yarıyor?">
+  Yüzlerce yazıdan sonra bile dosya okuma işlemi milisaniyeler sürer. Üstelik tüm
+  içeriğiniz Git geçmişiyle yedeklenir ve herhangi bir sağlayıcıya bağımlı
+  olmazsınız.
+</Callout>
+
+## Kendime hatırlatmalar
+
+1. Önce çalışan en basit hâlini yaz.
+2. Soyutlamayı ancak aynı kalıbı üçüncü kez gördüğünde yap.
+3. Karmaşıklığı eklemek kolaydır; sade tutmak özen ister.
